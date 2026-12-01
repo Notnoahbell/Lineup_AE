@@ -1,6 +1,7 @@
 // Lineup CEP — Host Script. All ExtendScript logic, called via CSInterface.evalScript().
 
 #include "LST.js"
+#include "pseudo_effect.jsx"
 
 // ── Global clipboard state ────────────────────────────────────────────────────
 var _anchorClipboard = null;   // { anchor: [x, y] }

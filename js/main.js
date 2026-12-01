@@ -645,6 +645,18 @@ var WHATS_NEW = {
             title: 'GIF Export',
             body: "Batch-export selected comps straight to GIF, powered by the bundled gifski encoder for real dithering and quality. Quality, FPS, size, and looping are all configurable — your settings are remembered."
         }
+    ],
+    '1.13.0': [
+        {
+            icon: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2" y="2.5" width="16" height="15" rx="2.6"/><path d="M5 7h10M5 10.5h10M5 14h10" opacity="0.45"/><circle cx="11" cy="7" r="1.6" fill="currentColor" stroke="none"/><circle cx="7.4" cy="10.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12.8" cy="14" r="1.6" fill="currentColor" stroke="none"/></svg>',
+            title: 'Pseudo Effect Maker',
+            body: "Build your own effects — sliders, angles, checkboxes, colors, points, dropdowns and layer pickers in collapsible groups — and apply them to any layer, no installs or restarts. Find it under Tools › FX."
+        },
+        {
+            icon: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5v6"/><path d="M7 5.5l3 3 3-3"/><rect x="2.5" y="11" width="6" height="6" rx="1.4"/><rect x="11.5" y="11" width="6" height="6" rx="1.4"/></svg>',
+            title: 'Merge, edit & split controls',
+            body: "From Layer loads a layer's Expression Controls to merge into one effect, or a pseudo effect to edit in place or split back into separate controls. Keyframes and expressions come along, and expressions that pointed at the old controls are updated."
+        }
     ]
 };
 

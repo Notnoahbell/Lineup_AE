@@ -1427,6 +1427,20 @@
         <span class="smart-label">Smart Select</span>
       </button>
 
+      <!-- Builds a custom pseudo effect (named sliders/angles/colors/points/dropdowns/layer pickers in collapsible groups) and applies it at runtime via a generated .ffx, or merges a layer's Expression Controls into one (see js/pseudo_effect.js, host/pseudo_effect.jsx). -->
+      <button class="tools-grid-btn" data-group="fx" data-tool-id="pseudoEffectMaker" title="Pseudo Effect Maker — design a custom effect of grouped controls and apply it to the selected layers, or merge a layer's Expression Controls into one tidy effect" onclick="openPseudoEffectMaker()">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2.5" width="16" height="15" rx="2.6"/>
+          <line x1="5" y1="7" x2="15" y2="7" opacity="0.45"/>
+          <circle cx="11" cy="7" r="1.6" fill="currentColor" stroke="none"/>
+          <line x1="5" y1="10.5" x2="15" y2="10.5" opacity="0.45"/>
+          <circle cx="7.4" cy="10.5" r="1.6" fill="currentColor" stroke="none"/>
+          <line x1="5" y1="14" x2="15" y2="14" opacity="0.45"/>
+          <circle cx="12.8" cy="14" r="1.6" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>Pseudo Effect</span>
+      </button>
+
       <!-- Shape Tools -->
       <button class="tools-grid-btn shape-sel-btn" data-group="shape" data-tool-id="selectAllPaths" title="Select All Paths" onclick="_shapeSelRunActive()" oncontextmenu="event.preventDefault(); _openShapeSelCtx(this, event);">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="1.5" width="17" height="17" rx="4" stroke-width="1.2" stroke-dasharray="2.2,2" opacity="0.55"/><path d="M5.5,14.5 C5.5,10 14.5,10 14.5,5.5" stroke-width="1.4"/><rect x="4.2" y="13.2" width="2.6" height="2.6" rx="0.6" fill="currentColor" stroke="none"/><rect x="13.2" y="4.2" width="2.6" height="2.6" rx="0.6" fill="currentColor" stroke="none"/></svg>
@@ -2042,7 +2056,7 @@
     </div>
   </div>
   <div class="settings-popup-ftr">
-    <span class="lbl" id="settingsVersionLbl">Version 1.12.0</span>
+    <span class="lbl" id="settingsVersionLbl">Version 1.13.0</span>
     <button class="btn" onclick="checkForUpdates(true)">Check for Updates</button>
   </div>
  </div>
@@ -2080,7 +2094,7 @@
     <div class="footer-brand">
       <img src="heist_icon_32.png" class="footer-logo" alt="">
       <span class="footer-name">Heist Lineup</span>
-      <span class="footer-version" id="footerVersion">v1.12.0</span>
+      <span class="footer-version" id="footerVersion">v1.13.0</span>
     </div>
     <div class="footer-actions">
     <!-- Classic hides the tab bar entirely (see body.layout-classic .tab-bar), so this toggles straight to/from Trophy instead (see _toggleClassicTrophyTab in main.js). -->
@@ -3062,6 +3076,111 @@
   </div>
 </div>
 
+<!-- Pseudo Effect Maker Modal — editor for a custom pseudo effect: Add chips build a tree of controls
+     (groups nest), the toolbar reorders/indents, the Properties card edits the selection. From Layer
+     loads a layer's Expression Controls and switches Apply into "Replace Controls" mode. See
+     js/pseudo_effect.js (UI), js/pseudo_effect_ffx.js (.ffx generator), host/pseudo_effect.jsx. -->
+<div id="pemOverlay" class="settings-overlay pem-hidden" onmousedown="_overlayMouseDown(event)" onmouseup="_overlayMouseUp(event, function(){ closePseudoEffectMaker(); })">
+  <div class="settings-modal pem-modal" id="pemModal" onclick="event.stopPropagation()">
+    <div class="settings-hdr">
+      <svg class="settings-hdr-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" style="color:#a07ae8">
+        <rect x="1.75" y="2" width="12.5" height="12" rx="2.4"/>
+        <path d="M4.5 5.75h7M4.5 8h7M4.5 10.25h7" opacity=".4"/>
+        <circle cx="9.5" cy="5.75" r="1.3" fill="currentColor" stroke="none"/>
+        <circle cx="6.25" cy="8" r="1.3" fill="currentColor" stroke="none"/>
+        <circle cx="10.5" cy="10.25" r="1.3" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="settings-title">Pseudo Effect Maker</span>
+      <button class="settings-close" onclick="closePseudoEffectMaker()">
+        <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/>
+          <line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/>
+        </svg>
+      </button>
+    </div>
+    <div class="settings-body pem-body">
+      <div class="ctrl-row">
+        <span class="lbl">Effect</span>
+        <input type="text" id="pemName" maxlength="31" placeholder="Effect name" style="flex:1; min-width:0; width:auto;">
+        <button type="button" class="btn pem-add-btn" id="pemAddBtn" title="Add a control — click a type, or drag it into the list">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"/></svg>
+          Add
+          <svg class="pem-caret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4 5 6.5 7.5 4"/></svg>
+        </button>
+      </div>
+
+      <div class="pem-source pem-hidden" id="pemSource">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5l3-3"/><path d="M7.2 4.6l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1"/><path d="M8.8 11.4l-1 1a2.5 2.5 0 0 1-3.5-3.5l1-1"/></svg>
+        <span class="pem-source-text" id="pemSourceText"></span>
+        <label class="check-label" title="Moves values, keyframes and expressions onto the result, rewires expressions that referenced the originals, then deletes the originals. One undo step.">
+          <input type="checkbox" id="pemReplaceCheck"> <span id="pemReplaceLbl">Replace originals</span>
+        </label>
+        <button type="button" class="pem-icon-btn" title="Unlink — leave the layer's controls alone" onclick="_pemDetachSource()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>
+        </button>
+      </div>
+
+      <div class="pem-list-wrap" id="pemListWrap">
+        <div class="pem-list" id="pemList" tabindex="0"></div>
+      </div>
+
+      <div class="pem-toolbar">
+        <button type="button" class="pem-icon-btn" id="pemBtnGroup" title="Group selected (Ctrl+G)"></button>
+        <button type="button" class="pem-icon-btn" id="pemBtnUngroup" title="Ungroup (Ctrl+Shift+G)"></button>
+        <span class="pem-sep"></span>
+        <button type="button" class="pem-icon-btn" id="pemBtnUp" title="Move up (Alt+↑)"></button>
+        <button type="button" class="pem-icon-btn" id="pemBtnDown" title="Move down (Alt+↓)"></button>
+        <button type="button" class="pem-icon-btn" id="pemBtnOutdent" title="Move out of its group (Shift+Tab)"></button>
+        <button type="button" class="pem-icon-btn" id="pemBtnIndent" title="Move into the group above (Tab)"></button>
+        <span class="pem-sep"></span>
+        <button type="button" class="pem-icon-btn" id="pemBtnDup" title="Duplicate (Ctrl+D)"></button>
+        <button type="button" class="pem-icon-btn pem-danger" id="pemBtnDel" title="Delete (Del)"></button>
+        <span class="pem-status" id="pemStatus"></span>
+      </div>
+
+      <div class="pem-split" id="pemSplit" title="Drag to resize"></div>
+
+      <div class="pem-props">
+        <div class="pem-props-hd" id="pemPropsHd"></div>
+        <div class="pem-props-body" id="pemProps"></div>
+      </div>
+    </div>
+
+    <div class="pem-foot">
+      <div class="pem-out-row">
+        <span class="lbl">Output</span>
+        <div class="pem-seg" id="pemOutSeg">
+          <button type="button" data-out="effect" title="Build one pseudo effect holding every control (groups become twirls)">One effect</button>
+          <button type="button" data-out="separate" title="Add each control as its own Expression Control (Slider Control, Color Control…). Groups are flattened.">Separate controls</button>
+        </div>
+        <label class="check-label pem-hidden" id="pemPrefixLbl" title="Name each control “Group / Control” so the grouping survives in the names">
+          <input type="checkbox" id="pemPrefixCheck"> Prefix with group
+        </label>
+      </div>
+      <div class="pem-btn-row">
+        <button type="button" class="btn" id="pemFromLayerBtn" onclick="_pemFromLayer()" title="Load from the selected layer: a selected pseudo effect (to edit or split it), or its Expression Controls (to merge them)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7M5 6.75 8 9.75l3-3"/><path d="M2.5 10.5v1.75a1.25 1.25 0 0 0 1.25 1.25h8.5a1.25 1.25 0 0 0 1.25-1.25V10.5"/></svg>
+          From Layer
+        </button>
+        <button type="button" class="btn pem-ico-btn" onclick="_pemNewDocument()" title="New — start over with an empty effect">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5H4.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V6z"/><path d="M9 2.5V6h3.5"/><path d="M8 8v3.5M6.25 9.75h3.5"/></svg>
+        </button>
+        <button type="button" class="btn pem-ico-btn" onclick="_pemOpenSpec()" title="Open a saved layout (.json)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12V4.6a1.1 1.1 0 0 1 1.1-1.1h2.7l1.4 1.5h4.6A1.1 1.1 0 0 1 12.9 6.1V7"/><path d="M2 12.5l1.7-4.4a.9.9 0 0 1 .85-.6h9.1a.55.55 0 0 1 .5.75l-1.6 4.1a.9.9 0 0 1-.85.6H2.5z"/></svg>
+        </button>
+        <button type="button" class="btn pem-ico-btn" onclick="_pemSaveSpec()" title="Save this layout (.json) to reuse or share">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h7.25L13.5 5.25v7.25a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M5.25 2.5v3h5v-3"/><rect x="5" y="9" width="6" height="4.5" rx=".5"/></svg>
+        </button>
+        <button type="button" class="btn pem-ico-btn" id="pemExportBtn" onclick="_pemExportPreset()" title="Export the effect as an animation preset (.ffx) — drop it in your User Presets folder to find it in Effects &amp; Presets, or share it">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2.75M5 5.5 8 2.5l3 3"/><path d="M2.5 9v3.25a1.25 1.25 0 0 0 1.25 1.25h8.5a1.25 1.25 0 0 0 1.25-1.25V9"/></svg>
+        </button>
+        <span class="pem-grow"></span>
+        <button type="button" class="btn pem-primary" id="pemApplyBtn" onclick="applyPseudoEffect()">Apply to Selected</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Spellcheck Modal -->
 <div id="spellOverlay" class="settings-overlay spell-hidden" onmousedown="_overlayMouseDown(event)" onmouseup="_overlayMouseUp(event, function(){ closeSpellModal(); })">
   <div class="settings-modal spell-modal" onclick="event.stopPropagation()">
@@ -3251,10 +3370,12 @@
 <script src="js/CSInterface.js?v=2"></script>
 <script src="js/lottie_light.min.js?v=1"></script>
 <script src="js/tab-lottie-data.js?v=1"></script>
-<script src="js/main.js?v=43"></script>
+<script src="js/main.js?v=44"></script>
 <script src="js/spellcheck.js?v=13"></script>
 <script src="js/find.js?v=1"></script>
 <script src="js/update.js?v=13"></script>
 <script src="js/leaderboard.js?v=1"></script>
+<script src="js/pseudo_effect_ffx.js?v=3"></script>
+<script src="js/pseudo_effect.js?v=2"></script>
 </body>
 </html>
